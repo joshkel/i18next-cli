@@ -26,8 +26,8 @@ function extractInterpolationKeys (str: string, config: I18nextToolkitConfig): s
 }
 
 // Helper to lint interpolation parameter errors in t() calls
-function lintInterpolationParams (ast: Module, code: string, config: I18nextToolkitConfig): HardcodedString[] {
-  const issues: HardcodedString[] = []
+function lintInterpolationParams (ast: Module, code: string, config: I18nextToolkitConfig): LinterWarning[] {
+  const issues: LinterWarning[] = []
   // Only run if enabled (default true)
   const enabled = config.lint?.checkInterpolationParams !== false
   if (!enabled) return issues
@@ -136,7 +136,7 @@ type LinterEventMap = {
   done: [{
     success: boolean;
     message: string;
-    files: Record<string, HardcodedString[]>;
+    files: Record<string, LinterWarning[]>;
   }];
   error: [error: Error];
 }
@@ -187,7 +187,7 @@ export class Linter extends EventEmitter<LinterEventMap> {
       })
       this.emit('progress', { message: `Analyzing ${sourceFiles.length} source files...` })
       let totalIssues = 0
-      const issuesByFile = new Map<string, HardcodedString[]>()
+      const issuesByFile = new Map<string, LinterWarning[]>()
 
       for (const file of sourceFiles) {
         const code = await readFile(file, 'utf-8')
@@ -318,8 +318,8 @@ export async function runLinterCli (
         if (internalLogger.info) internalLogger.info(chalk.yellow(`\n${file}`))
         else console.log(chalk.yellow(`\n${file}`))
         issues.forEach(({ text, line }) => {
-          if (typeof internalLogger.info === 'function') internalLogger.info(`  ${chalk.gray(`${line}:`)} ${chalk.red('Error:')} Found hardcoded string: "${text}"`)
-          else console.log(`  ${chalk.gray(`${line}:`)} ${chalk.red('Error:')} Found hardcoded string: "${text}"`)
+          if (typeof internalLogger.info === 'function') internalLogger.info(`  ${chalk.gray(`${line}:`)} ${chalk.red('Error:')} ${text}`)
+          else console.log(`  ${chalk.gray(`${line}:`)} ${chalk.red('Error:')} ${text}`)
         })
       }
       process.exit(1)
@@ -338,8 +338,8 @@ export async function runLinterCli (
 /**
  * Represents a found hardcoded string or interpolation parameter error with its location information.
  */
-interface HardcodedString {
-  /** The hardcoded text content or error message */
+interface LinterWarning {
+  /** The error message */
   text: string;
   /** Line number where the string or error was found */
   line: number;
@@ -379,8 +379,8 @@ const isUrlOrPath = (text: string) => /^(https|http|\/\/|^\/)/.test(text)
  * // Outputs issues found or success message
  * ```
  */
-function findHardcodedStrings (ast: Module, code: string, config: I18nextToolkitConfig): HardcodedString[] {
-  const issues: HardcodedString[] = []
+function findHardcodedStrings (ast: Module, code: string, config: I18nextToolkitConfig): LinterWarning[] {
+  const issues: LinterWarning[] = []
   // A list of AST nodes that have been identified as potential issues.
   const nodesToLint: any[] = []
 
@@ -588,7 +588,7 @@ function findHardcodedStrings (ast: Module, code: string, config: I18nextToolkit
 
     if (position > -1) {
       issues.push({
-        text: node.value.trim(),
+        text: `Found hardcoded string: "${node.value.trim()}"`,
         line: getLineNumber(position),
       })
       lastSearchIndex = position + searchText.length

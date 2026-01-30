@@ -73,7 +73,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('This is a hardcoded string.')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "This is a hardcoded string."')
   })
 
   it('should detect a hardcoded string in a JSX attribute', async () => {
@@ -85,7 +85,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('A hardcoded alt text')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "A hardcoded alt text"')
   })
 
   it('should ignore text inside a Trans component', async () => {
@@ -124,7 +124,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('A hardcoded title')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "A hardcoded title"')
     // Should NOT include data-testid
     expect(result.files['/src/App.tsx'].some(issue => issue.text.includes('a-test-id'))).toBe(false)
   })
@@ -170,8 +170,8 @@ describe('Linter (core logic)', () => {
     expect(result.files['/src/App.tsx']).toHaveLength(2)
 
     const texts = result.files['/src/App.tsx'].map(issue => issue.text)
-    expect(texts).toContain('A hardcoded title')
-    expect(texts).toContain('Your placeholder here')
+    expect(texts).toContain('Found hardcoded string: "A hardcoded title"')
+    expect(texts).toContain('Found hardcoded string: "Your placeholder here"')
 
     // Should NOT include these
     expect(texts.some(text => text.includes('container'))).toBe(false)
@@ -204,9 +204,9 @@ describe('Linter (core logic)', () => {
 
     const issues = result.files['/src/App.tsx']
     expect(issues[0].line).toBe(4)
-    expect(issues[0].text).toBe('A string on line 4')
+    expect(issues[0].text).toBe('Found hardcoded string: "A string on line 4"')
     expect(issues[1].line).toBe(7)
-    expect(issues[1].text).toBe('An attribute on line 7')
+    expect(issues[1].text).toBe('Found hardcoded string: "An attribute on line 7"')
   })
 
   it('should respect custom ignoredTags from config', async () => {
@@ -233,7 +233,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('This should be flagged.')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "This should be flagged."')
     // Should NOT include blockquote text
     expect(result.files['/src/App.tsx'].some(issue => issue.text.includes('This text should be ignored'))).toBe(false)
   })
@@ -304,7 +304,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('A valid hardcoded string')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "A valid hardcoded string"')
     // The ignored file should not be in the results
     expect(result.files['/src/legacy/ignored.tsx']).toBeUndefined()
   })
@@ -346,7 +346,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('Loading')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "Loading"')
     expect(result.files['/src/App.tsx'][0].line).toBe(6)
     // Should NOT include "..."
     expect(result.files['/src/App.tsx'].some(issue => issue.text === '...')).toBe(false)
@@ -512,7 +512,7 @@ describe('Linter (core logic)', () => {
     expect(result).toBeDefined()
     expect(result.success).toBe(false)
     expect(result.files['/src/tsx-in-ts.ts']).toBeDefined()
-    expect(result.files['/src/tsx-in-ts.ts'][0].text).toBe('Should not crash')
+    expect(result.files['/src/tsx-in-ts.ts'][0].text).toBe('Found hardcoded string: "Should not crash"')
   })
 
   it('should handle identical JSX fine when file extension is .tsx', async () => {
@@ -569,8 +569,8 @@ describe('Linter (core logic)', () => {
     expect(result.files['/src/App.tsx']).toHaveLength(2)
 
     const texts = result.files['/src/App.tsx'].map(i => i.text)
-    expect(texts).toContain('An accepted alt text')
-    expect(texts).toContain('Should also be accepted')
+    expect(texts).toContain('Found hardcoded string: "An accepted alt text"')
+    expect(texts).toContain('Found hardcoded string: "Should also be accepted"')
     // data-testid should NOT be flagged (assert exact value absence)
     expect(texts.some(t => t === 'x')).toBe(false)
   })
@@ -600,7 +600,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(result.message).toContain('Linter found 1 potential issues')
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('This should be flagged.')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "This should be flagged."')
     // Ensure span text was not reported
     expect(result.files['/src/App.tsx'].some(issue => issue.text.includes('NOT be flagged'))).toBe(false)
   })
@@ -624,7 +624,7 @@ describe('Linter (core logic)', () => {
     // alt should be reported because acceptedAttributes takes precedence for attributes
     expect(result.success).toBe(false)
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('Explicitly accepted even though ignored')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "Explicitly accepted even though ignored"')
   })
 
   it('ignoredTags should override acceptedTags (explicit ignore wins for tags)', async () => {
@@ -676,7 +676,7 @@ describe('Linter (core logic)', () => {
 
     expect(result.success).toBe(false)
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('Should be flagged')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "Should be flagged"')
   })
 
   it('acceptedTags + acceptedAttributes: only lint attributes on accepted tags and only the accepted attributes', async () => {
@@ -702,8 +702,8 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     // Only the p@title and the p text should be reported; span title is outside acceptedTags
     expect(result.files['/src/App.tsx']).toHaveLength(2)
-    expect(result.files['/src/App.tsx'][0].text).toBe('Flagged title')
-    expect(result.files['/src/App.tsx'][1].text).toBe('Text')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "Flagged title"')
+    expect(result.files['/src/App.tsx'][1].text).toBe('Found hardcoded string: "Text"')
   })
 
   it('ignoredTags should override acceptedAttributes (being inside an ignored tag prevents reporting even for accepted attrs)', async () => {
@@ -754,7 +754,7 @@ describe('Linter (core logic)', () => {
 
     expect(result.success).toBe(false)
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('This inner paragraph should be flagged despite outer wrappers')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "This inner paragraph should be flagged despite outer wrappers"')
   })
 
   it('defaults: recommendedAcceptedAttributes are applied when no acceptedAttributes provided', async () => {
@@ -771,8 +771,8 @@ describe('Linter (core logic)', () => {
     // Both alt and title are in the recommended attribute whitelist and should be reported
     expect(result.files['/src/App.tsx']).toHaveLength(2)
     const texts = result.files['/src/App.tsx'].map(i => i.text)
-    expect(texts).toContain('Alt default text')
-    expect(texts).toContain('Default title text')
+    expect(texts).toContain('Found hardcoded string: "Alt default text"')
+    expect(texts).toContain('Found hardcoded string: "Default title text"')
   })
 
   it('defaults: recommendedAcceptedTags are respected but default ignoredTags still win (code is ignored)', async () => {
@@ -788,7 +788,7 @@ describe('Linter (core logic)', () => {
 
     expect(result.success).toBe(false)
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('Flagged by default list')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "Flagged by default list"')
     // Ensure code content was not reported
     expect(result.files['/src/App.tsx'].some(issue => issue.text.includes('Should NOT be flagged'))).toBe(false)
   })
@@ -835,15 +835,15 @@ describe('Linter (core logic)', () => {
     expect(issues).toHaveLength(9)
 
     const texts = issues.map(i => i.text)
-    expect(texts).toContain('Welcome to My App')
-    expect(texts).toContain('Site logo')       // img@alt
-    expect(texts).toContain('Logo')            // img@title
-    expect(texts).toContain('Nested text')     // span text
-    expect(texts).toContain('and more')        // tail text in p
-    expect(texts).toContain('Submit form')     // button@aria-label
-    expect(texts).toContain('Sbm')             // button inner text
-    expect(texts).toContain('Div title')       // div@title
-    expect(texts).toContain('Inner div')       // div inner text
+    expect(texts).toContain('Found hardcoded string: "Welcome to My App"')
+    expect(texts).toContain('Found hardcoded string: "Site logo"')       // img@alt
+    expect(texts).toContain('Found hardcoded string: "Logo"')            // img@title
+    expect(texts).toContain('Found hardcoded string: "Nested text"')     // span text
+    expect(texts).toContain('Found hardcoded string: "and more"')        // tail text in p
+    expect(texts).toContain('Found hardcoded string: "Submit form"')     // button@aria-label
+    expect(texts).toContain('Found hardcoded string: "Sbm"')             // button inner text
+    expect(texts).toContain('Found hardcoded string: "Div title"')       // div@title
+    expect(texts).toContain('Found hardcoded string: "Inner div"')       // div inner text
 
     // Ensure ignored content is not reported
     expect(texts.some(t => t.includes('Code snippet'))).toBe(false)
@@ -882,9 +882,9 @@ describe('Linter (core logic)', () => {
     expect(result.message).toContain('Linter found 3 potential issues')
     expect(result.files['/src/App.js']).toHaveLength(3)
     const texts = result.files['/src/App.js'].map(issue => issue.text)
-    expect(texts).toContain('This is a hardcoded heading')
-    expect(texts).toContain('Hardcoded attribute')
-    expect(texts).toContain('Some paragraph')
+    expect(texts).toContain('Found hardcoded string: "This is a hardcoded heading"')
+    expect(texts).toContain('Found hardcoded string: "Hardcoded attribute"')
+    expect(texts).toContain('Found hardcoded string: "Some paragraph"')
   })
 
   it('should ignore files specified in lint.ignore (in addition to extract.ignore)', async () => {
@@ -930,7 +930,7 @@ describe('Linter (core logic)', () => {
     expect(result.success).toBe(false)
     expect(Object.keys(result.files)).toEqual(['/src/App.tsx'])
     expect(result.files['/src/App.tsx']).toHaveLength(1)
-    expect(result.files['/src/App.tsx'][0].text).toBe('Should be flagged')
+    expect(result.files['/src/App.tsx'][0].text).toBe('Found hardcoded string: "Should be flagged"')
     // Ignored files should not appear in results
     expect(result.files['/src/admin/ignored.tsx']).toBeUndefined()
     expect(result.files['/src/legacy/ignored.tsx']).toBeUndefined()
