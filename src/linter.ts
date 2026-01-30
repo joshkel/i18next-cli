@@ -1,6 +1,6 @@
 import { glob } from 'glob'
 import { readFile } from 'node:fs/promises'
-import { parse } from '@swc/core'
+import { parse, type Module } from '@swc/core'
 import { extname } from 'node:path'
 import { EventEmitter } from 'node:events'
 import chalk from 'chalk'
@@ -26,7 +26,7 @@ function extractInterpolationKeys (str: string, config: I18nextToolkitConfig): s
 }
 
 // Helper to lint interpolation parameter errors in t() calls
-function lintInterpolationParams (ast: any, code: string, config: I18nextToolkitConfig): HardcodedString[] {
+function lintInterpolationParams (ast: Module, code: string, config: I18nextToolkitConfig): HardcodedString[] {
   const issues: HardcodedString[] = []
   // Only run if enabled (default true)
   const enabled = config.lint?.checkInterpolationParams !== false
@@ -198,7 +198,7 @@ export class Linter extends EventEmitter<LinterEventMap> {
         const isTSX = fileExt === '.tsx'
         const isJSX = fileExt === '.jsx'
 
-        let ast: any
+        let ast: Module
         try {
           ast = await parse(code, {
             syntax: isTypeScriptFile ? 'typescript' : 'ecmascript',
@@ -379,7 +379,7 @@ const isUrlOrPath = (text: string) => /^(https|http|\/\/|^\/)/.test(text)
  * // Outputs issues found or success message
  * ```
  */
-function findHardcodedStrings (ast: any, code: string, config: I18nextToolkitConfig): HardcodedString[] {
+function findHardcodedStrings (ast: Module, code: string, config: I18nextToolkitConfig): HardcodedString[] {
   const issues: HardcodedString[] = []
   // A list of AST nodes that have been identified as potential issues.
   const nodesToLint: any[] = []
