@@ -967,4 +967,29 @@ describe('Linter (core logic)', () => {
     expect(texts).toContain('Interpolation parameter "name" was not provided')
     expect(texts).toContain('Parameter "name2" is not used in translation string')
   })
+
+  it('should detect interpolation parameters with object shorthand in t() calls', async () => {
+    const config: I18nextToolkitConfig = {
+      ...mockConfig,
+      extract: {
+        ...mockConfig.extract,
+        input: ['src/**/*.tsx'],
+        functions: ['t'],
+      },
+      lint: {
+        // checkInterpolationParams: true,
+      },
+    }
+    const sampleCode = `
+      const name = "Seven"
+      const msg = t("Hello {{name}}!", { name })
+    `
+    vol.fromJSON({ '/src/App.tsx': sampleCode })
+
+    const result = await runLinter(config)
+
+    expect(result.success).toBe(true)
+    expect(result.message).toContain('No issues found.')
+    expect(Object.keys(result.files)).toHaveLength(0)
+  })
 })

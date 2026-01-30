@@ -90,11 +90,17 @@ function lintInterpolationParams (ast: Module, code: string, config: I18nextTool
         let paramKeys: string[] = []
         if (arg1?.type === 'ObjectExpression') {
           paramKeys = arg1.properties
-            .filter((p: any) => p.type === 'KeyValueProperty')
             .map((p: any) => {
-              if (p.key?.type === 'Identifier') return p.key.value
-              if (p.key?.type === 'StringLiteral') return p.key.value
-              return undefined
+              switch (p.type) {
+                case 'KeyValueProperty':
+                  if (p.key?.type === 'Identifier') return p.key.value
+                  if (p.key?.type === 'StringLiteral') return p.key.value
+                  return undefined
+                case 'Identifier':
+                  return p.value
+                default:
+                  return undefined
+              }
             })
             .filter((k: any) => typeof k === 'string')
         }
